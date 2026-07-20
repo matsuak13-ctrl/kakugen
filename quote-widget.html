@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日の格言</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Serif JP', serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s, color 0.4s;
+      background: #faf8f5;
+      color: #1a1a1a;
+    }
+
+    body.dark {
+      background: #111827;
+      color: #f3f0ea;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 680px;
+      padding: 36px 40px 28px;
+      position: relative;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .date {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: #9ca3af;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .quote-accent {
+      width: 4px;
+      height: 36px;
+      background: linear-gradient(180deg, #c9b99a, #e8dfd0);
+      border-radius: 2px;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    body.dark .quote-accent {
+      background: linear-gradient(180deg, #4b5563, #374151);
+    }
+
+    .quote-text {
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.85;
+      letter-spacing: 0.03em;
+      margin-bottom: 20px;
+    }
+
+    .quote-text em {
+      font-style: normal;
+      background: linear-gradient(transparent 60%, #fde68a 60%);
+    }
+
+    body.dark .quote-text em {
+      background: linear-gradient(transparent 60%, #78350f 60%);
+    }
+
+    .divider {
+      width: 32px;
+      height: 1px;
+      background: #d1c9b8;
+      margin-bottom: 14px;
+    }
+
+    body.dark .divider { background: #374151; }
+
+    .author {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 12.5px;
+      font-weight: 300;
+      color: #6b7280;
+      letter-spacing: 0.08em;
+    }
+
+    .author strong {
+      font-weight: 400;
+      color: #4b5563;
+    }
+
+    body.dark .author { color: #9ca3af; }
+    body.dark .author strong { color: #d1d5db; }
+
+    .theme-toggle {
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      background: none;
+      border: 1px solid #e5e0d8;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #9ca3af;
+      transition: border-color 0.2s, color 0.2s;
+      line-height: 1;
+    }
+
+    .theme-toggle:hover { border-color: #9ca3af; color: #4b5563; }
+    body.dark .theme-toggle { border-color: #374151; color: #6b7280; }
+    body.dark .theme-toggle:hover { border-color: #6b7280; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <button class="theme-toggle" id="toggleBtn" onclick="toggleTheme()">🌙</button>
+    <div class="date" id="dateLabel"></div>
+    <span class="quote-accent"></span>
+    <p class="quote-text" id="quoteText"></p>
+    <div class="divider"></div>
+    <p class="author" id="quoteAuthor"></p>
+  </div>
+
+  <script>
+    const quotes = [
+      // ビジネス・起業家
+      { text: "完璧を目指すより、まず終わらせろ。", author: "マーク・ザッカーバーグ", role: "Meta創業者" },
+      { text: "現状維持では、後退するばかりだ。", author: "ウォルト・ディズニー", role: "ディズニー創業者" },
+      { text: "最も重要な決断とは、何をするかではなく、<em>何をしないか</em>だ。", author: "スティーブ・ジョブズ", role: "Apple共同創業者" },
+      { text: "失敗しているのではない。うまくいかない方法を1万通り発見しているのだ。", author: "トーマス・エジソン", role: "発明家" },
+      { text: "リスクを取らないことが、人生最大のリスクだ。", author: "マーク・ザッカーバーグ", role: "Meta創業者" },
+      { text: "ビジョンなき行動は夢想に過ぎない。行動なきビジョンは悪夢だ。", author: "ジョエル・バーカー", role: "未来学者" },
+      { text: "もし今日が人生最後の日だとしたら、今日やろうとしていることをやりたいと思うか？", author: "スティーブ・ジョブズ", role: "Apple共同創業者" },
+      { text: "世の中を変えたいなら、まず自分のベッドを整えることから始めろ。", author: "ウィリアム・マクレイヴン", role: "米海軍特殊部隊元司令官" },
+      { text: "顧客は自分が何を望んでいるか、言えない。だから我々が作るしかない。", author: "スティーブ・ジョブズ", role: "Apple共同創業者" },
+      { text: "シンプルにする方が、複雑にするより遥かに難しい。", author: "スティーブ・ジョブズ", role: "Apple共同創業者" },
+
+      // テクノロジー・イノベーション
+      { text: "10%改善を目指すより、10倍の改善を目指す方が簡単なこともある。", author: "ラリー・ペイジ", role: "Google共同創業者" },
+      { text: "もし今のやり方に問題がなければ、将来には大きな問題がある。", author: "イーロン・マスク", role: "Tesla・SpaceX CEO" },
+      { text: "誰かがやってくれるのを待つな。自分がそのだれかになれ。", author: "エリン・ブロコビッチ", role: "社会活動家" },
+      { text: "予測可能な未来を生きるのではなく、<em>作りたい未来</em>に向かって生きろ。", author: "アラン・ケイ", role: "コンピューター科学者" },
+      { text: "失敗を恐れるな。やらなかったことを恐れろ。", author: "ウェイン・グレツキー", role: "アイスホッケー選手" },
+
+      // 現代日本人
+      { text: "諦めたらそこで試合終了ですよ。", author: "安西先生（スラムダンク）", role: "井上雄彦 著" },
+      { text: "勝利の方程式は努力×根性ではなく、<em>準備×集中</em>だ。", author: "イチロー", role: "プロ野球選手" },
+      { text: "小さなことを積み重ねることが、とんでもないところへ行くただひとつの道だ。", author: "イチロー", role: "プロ野球選手" },
+      { text: "自分が熱中できるものを見つけてほしい。それが見つかれば努力は苦にならない。", author: "大谷翔平", role: "プロ野球選手" },
+      { text: "知るということは、変わるということだ。", author: "村上春樹", role: "作家" },
+      { text: "正しいことをしていれば必ず報われる、なんてことはない。でも正しくあることを諦める理由にもならない。", author: "村上春樹", role: "作家" },
+      { text: "プロとアマの違いは、できないことができるかどうかではなく、できないときにどうするかだ。", author: "羽生善治", role: "将棋棋士" },
+      { text: "夢は逃げない。逃げるのはいつも自分だ。", author: "高橋歩", role: "冒険家・著者" },
+      { text: "人生に意味があるとすれば、それは自分でつくるものだ。", author: "村上春樹", role: "作家" },
+
+      // クリエイティブ・アート
+      { text: "創造性とは、物事の繋がりを見つける力だ。", author: "スティーブ・ジョブズ", role: "Apple共同創業者" },
+      { text: "ルールを破るには、まずルールを知らなければならない。", author: "ダライ・ラマ14世", role: "チベット仏教最高指導者" },
+      { text: "最初の草稿はすべて、ゴミだ。", author: "アーネスト・ヘミングウェイ", role: "作家" },
+      { text: "完成とは、付け加えるものがなくなったときではなく、<em>取り除くものがなくなったとき</em>だ。", author: "サン＝テグジュペリ", role: "小説家・飛行家" },
+      { text: "全員に好かれようとすると、誰にも刺さらないものができる。", author: "セス・ゴーディン", role: "マーケター・著者" },
+
+      // マインドセット・成長
+      { text: "自分を信じない人間に、他人を動かすことはできない。", author: "コーリー・ブッカー", role: "上院議員" },
+      { text: "比較するなら、過去の自分とだけ比べろ。", author: "ジョーダン・ピーターソン", role: "心理学者" },
+      { text: "怒りは一瞬で人生を変える。それは良い方向にも悪い方向にも。", author: "アンジェラ・ダックワース", role: "心理学者" },
+      { text: "自分の物語の主人公でいる限り、あなたは被害者にはなれない。", author: "ジョナサン・ガブリエル", role: "著者" },
+      { text: "やる気は行動の前には来ない。<em>行動の後</em>についてくる。", author: "マーク・マンソン", role: "著者" },
+      { text: "快適ゾーンの外にこそ、成長がある。", author: "ニール・ドナルド・ウォルシュ", role: "著者" },
+      { text: "人は死ぬとき、やったことを後悔するのではなく、<em>やらなかったこと</em>を後悔する。", author: "マーク・トウェイン", role: "作家" },
+      { text: "良いことを言う必要はない。ただ、悪いことを言わなければいい。", author: "ウィル・スミス", role: "俳優" },
+      { text: "感情は天気のようなもの。コントロールはできないが、傘を持つことはできる。", author: "スーザン・デイビッド", role: "心理学者" },
+      { text: "本当の失敗とは、挑戦をやめることだ。", author: "アリアナ・ハフィントン", role: "Huffington Post創業者" },
+
+      // 現代リーダーシップ
+      { text: "リーダーとは、希望を配る人だ。", author: "ナポレオン・ボナパルト", role: "軍人・政治家" },
+      { text: "他人の批判を恐れるな。歴史上、何もしない人間が批判されたことはない。", author: "セオドア・ルーズベルト", role: "第26代米大統領" },
+      { text: "知性とは変化に適応できる能力だ。", author: "スティーヴン・ホーキング", role: "理論物理学者" },
+      { text: "あなたの人生を変えられるのは、あなた自身だけだ。誰もあなたのために走ってはくれない。", author: "マーティン・ルーサー・キングJr.", role: "公民権運動指導者" },
+      { text: "何かを学ぶたびに、自分がいかに無知かを思い知る。", author: "アインシュタイン", role: "理論物理学者" },
+      { text: "最高のリベンジは圧倒的な成功だ。", author: "フランク・シナトラ", role: "歌手・俳優" },
+
+      // 現代社会・生き方
+      { text: "完璧な情報が揃うまで待っていたら、永遠に動けない。", author: "コリン・パウエル", role: "元米国務長官" },
+      { text: "人生を変えたいなら、まず毎日の習慣を変えろ。", author: "ジョン・C・マクスウェル", role: "著者" },
+      { text: "人の心を動かすのは、論理より<em>物語</em>だ。", author: "ブレネー・ブラウン", role: "研究者・著者" },
+      { text: "バランスは見つけるものではなく、作るものだ。", author: "シェリル・サンドバーグ", role: "元Meta COO" },
+      { text: "AIが人の仕事を奪うのではない。AIを使いこなす人が、そうでない人の仕事を奪う。", author: "デジタルの格言", role: "現代" },
+      { text: "SNSのいいねの数は、あなたの価値ではない。", author: "ジャスティン・バルドーニ", role: "映画監督" },
+      { text: "速く動け、でも急ぐな。", author: "ジョン・ウッデン", role: "バスケットボールコーチ" },
+      { text: "孤独は人を壊さない。間違った場所にいることが人を壊す。", author: "サミュエル・ジョンソン", role: "文学者" },
+      { text: "誰かに必要とされることより、自分に必要とされることの方が大事だ。", author: "ルピ・カウル", role: "詩人" },
+      { text: "やめることもひとつの戦略だ。粘ることだけが美徳ではない。", author: "セス・ゴーディン", role: "マーケター・著者" },
+
+      // スポーツ・挑戦
+      { text: "プレッシャーは特権だ。それは、あなたが重要なことをしている証拠だ。", author: "ビリー・ジョーン・キング", role: "テニス選手" },
+      { text: "才能は練習で作られる。奇跡は積み重ねで作られる。", author: "大坂なおみ", role: "テニス選手" },
+      { text: "準備不足の自信は慢心、準備十分の自信は実力だ。", author: "コービー・ブライアント", role: "バスケットボール選手" },
+      { text: "チャンピオンとは、倒れてから、もう一度立ち上がる人のことだ。", author: "ムハンマド・アリ", role: "ボクサー" },
+      { text: "昨日の自分が今日の限界を決めるな。", author: "渡辺謙", role: "俳優" },
+    ];
+
+    function getDayIndex() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      const oneDay = 1000 * 60 * 60 * 24;
+      const dayOfYear = Math.floor(diff / oneDay);
+      return dayOfYear % quotes.length;
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      const dow = days[date.getDay()];
+      return `${y}年${m}月${d}日（${dow}）`;
+    }
+
+    function render() {
+      const q = quotes[getDayIndex()];
+      document.getElementById('dateLabel').textContent = formatDate(new Date());
+      document.getElementById('quoteText').innerHTML = q.text;
+      document.getElementById('quoteAuthor').innerHTML =
+        `<strong>${q.author}</strong>&ensp;${q.role}`;
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      document.getElementById('toggleBtn').textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    // 保存済みテーマを復元
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark');
+      document.getElementById('toggleBtn').textContent = '☀️';
+    }
+
+    render();
+  </script>
+</body>
+</html>
